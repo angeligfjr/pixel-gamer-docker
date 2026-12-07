@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: pixel-gamer-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pixel_gamer_db}
+      POSTGRES_USER: ${POSTGRES_USER:-pixel_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pixel_password_123}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata_pixel_gamer:/var/lib/postgresql/data
+      - ../pixel-gamer-db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - pixel_net
+
+  frontend:
+    build:
+      context: ../pixel-gamer-frontend
+      dockerfile: Dockerfile
+    container_name: pixel-gamer-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - db
+    networks:
+      - pixel_net
+
+volumes:
+  pgdata_pixel_gamer:
+
+networks:
+  pixel_net:
+    driver: bridge
