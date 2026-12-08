@@ -15,6 +15,26 @@ services:
     networks:
       - pixel_net
 
+  api:
+    build:
+      context: ../pixel-gamer-api
+      dockerfile: Dockerfile
+    container_name: pixel-gamer-api
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-pixel_gamer_db}
+      POSTGRES_USER: ${POSTGRES_USER:-pixel_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pixel_password_123}
+      API_PORT: 3000
+    volumes:
+      - pg_uploads_data:/app/uploads
+    depends_on:
+      - db
+    networks:
+      - pixel_net
+
   frontend:
     build:
       context: ../pixel-gamer-frontend
@@ -25,11 +45,13 @@ services:
       - "${FRONTEND_PORT:-8080}:80"
     depends_on:
       - db
+      - api
     networks:
       - pixel_net
 
 volumes:
   pgdata_pixel_gamer:
+  pg_uploads_data:
 
 networks:
   pixel_net:
